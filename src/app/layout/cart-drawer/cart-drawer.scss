@@ -1,80 +1,184 @@
-:host { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+// Bag drawer in the inner-page language: Helvetica, grey panels, square black-bordered buttons.
+$panel: rgb(178 178 178 / 0.933);
+$panel-solid: rgb(178 178 178);
+$hover: rgb(150 150 150);
+$mid: rgb(55 55 55);
+$font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+:host { position: fixed; inset: 0; z-index: 100; pointer-events: none; font-family: $font; color: #000; }
 :host(.open) { pointer-events: auto; }
 
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgb(11 11 12 / 0.4);
-  backdrop-filter: blur(6px);
+  background: rgb(0 0 0 / 0.55);
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.3s;
 }
 :host(.open) .scrim { opacity: 1; }
 
 .drawer {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  bottom: 8px;
-  width: min(440px, calc(100vw - 16px));
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
   display: flex;
   flex-direction: column;
-  background: var(--paper);
-  border: 1px solid var(--ink);
-  transform: translateX(110%) rotate(4deg);
-  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
-  font: 500 13px var(--font-ui);
+  gap: 14px;
+  padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  background: rgb(235 235 235);
+  border-left: 3px solid #000;
+  transform: translateX(105%);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 :host(.open) .drawer { transform: none; }
 
-header, footer { padding: 16px; }
-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ink); }
-h2 { margin: 0; font: 800 28px var(--font-display); letter-spacing: -0.04em; }
-.x { border: 0; background: none; font-size: 18px; cursor: pointer; color: var(--ink); }
+.box { background: $panel; margin: 0; }
 
-ul { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 0 16px; }
-li {
-  display: grid;
-  grid-template-columns: 72px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px dashed rgb(11 11 12 / 0.3);
-
-  img { width: 72px; height: 72px; object-fit: contain; }
-  a { color: inherit; font-weight: 700; text-decoration: none; display: block; }
-  small { display: block; opacity: 0.6; }
-}
-
-.qty {
+.btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-
-  button { width: 26px; height: 26px; border: 1px solid var(--ink); background: none; border-radius: 50%; cursor: pointer; color: var(--ink); }
-}
-
-footer {
-  display: grid;
-  gap: 10px;
-  border-top: 1px solid var(--ink);
-  p { display: flex; justify-content: space-between; margin: 0; }
-  small { opacity: 0.6; text-align: center; }
-}
-
-.checkout {
-  padding: 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--acid);
-  font: 800 14px var(--font-ui);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 3px solid #000;
+  background: $panel-solid;
+  color: $mid;
+  font: 400 18px / 1 $font;
+  text-decoration: none;
   cursor: pointer;
-  &:disabled { opacity: 0.5; }
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover:not(:disabled), &:focus-visible:not(:disabled) { background: $hover; color: #000; }
+  &:focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
-.err { color: var(--hot); }
-.empty { padding: 32px 16px; }
+.head { display: flex; align-items: stretch; justify-content: space-between; gap: 12px; }
+
+.title {
+  padding: 10px 16px 12px;
+  font: 400 clamp(30px, 4vw, 42px) / 1.02 $font;
+  letter-spacing: -0.025em;
+
+  span { color: $mid; }
+}
+
+.close { font-size: 16px; padding: 6px 14px; }
+
+// ── Lines ──
+.lines {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px 12px 10px;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 92px;
+  height: 92px;
+
+  img { position: absolute; object-fit: contain; }
+  .shot { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+  .glow { inset: 0; width: 100%; height: 100%; opacity: 0.85; }
+}
+
+.info { display: grid; gap: 4px; min-width: 0; }
+
+.name {
+  color: #000;
+  font-size: 19px;
+  line-height: 1.15;
+  text-decoration: none;
+
+  &:hover, &:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.size { color: $mid; font-size: 15px; }
+
+.qty { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+
+.step {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #000;
+  background: $panel-solid;
+  color: #000;
+  font: 400 22px / 1 $font;
+  cursor: pointer;
+
+  &:hover:not(:disabled), &:focus-visible { background: $hover; }
+  &:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+.count { min-width: 1.5ch; text-align: center; font-size: 18px; }
+
+.side { display: grid; justify-items: end; align-self: stretch; align-content: space-between; gap: 8px; }
+
+.price { font-size: 17px; white-space: nowrap; }
+
+.remove {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  color: $mid;
+  font: 400 14px $font;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover, &:focus-visible { color: #000; }
+  &:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+}
+
+// ── Footer ──
+.foot { display: grid; gap: 12px; }
+
+.totals { padding: 14px 16px; display: grid; gap: 6px; }
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 22px;
+}
+
+.note { margin: 0; color: $mid; font-size: 14px; }
+
+.err { padding: 12px 16px; color: #7a0000; font-size: 15px; font-weight: 600; }
+
+.checkout { width: 100%; min-height: 58px; font-size: 22px; }
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+
+  p { padding: 14px 16px; font-size: 18px; }
+}
+
+@media (max-width: 760px) {
+  .drawer { gap: 12px; padding-left: 12px; padding-right: 12px; }
+  .line { grid-template-columns: 76px 1fr auto; gap: 10px; }
+  .thumb { width: 76px; height: 76px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer, .scrim { transition: none; }
+}

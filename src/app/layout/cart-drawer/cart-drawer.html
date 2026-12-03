@@ -1,43 +1,60 @@
 <div class="scrim" (click)="cart.close()"></div>
 
-<aside class="drawer" role="dialog" aria-label="Bag" [attr.aria-hidden]="!cart.isOpen()" [attr.inert]="cart.isOpen() ? null : ''">
-  <header>
-    <h2>Bag ({{ cart.count() }})</h2>
-    <button type="button" class="x" (click)="cart.close()" aria-label="Close bag">✕</button>
+<div class="drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title"
+  [attr.aria-hidden]="!cart.isOpen()" [attr.inert]="cart.isOpen() ? null : ''">
+  <header class="head">
+    <h2 id="bag-title" class="box title">Bag <span>({{ cart.count() }})</span></h2>
+    <button #closeBtn type="button" class="btn close" (click)="cart.close()">Close ×</button>
   </header>
 
   @if (cart.cart()?.lines?.length) {
-    <ul>
+    <ul class="lines" role="list">
       @for (line of cart.cart()!.lines; track line.id) {
-        <li>
-          @if (line.merchandise.image; as img) {
-            <img [src]="img.url" [alt]="line.merchandise.product.title" />
-          }
-          <div>
-            <a [routerLink]="['/p', line.merchandise.product.handle]" (click)="cart.close()">
+        <li class="box line">
+          <a class="thumb" [routerLink]="['/p', line.merchandise.product.handle]" (click)="cart.close()" tabindex="-1" aria-hidden="true">
+            @if (line.merchandise.image; as img) {
+              @if (img.glowUrl) { <img class="glow" [src]="img.glowUrl" alt="" /> }
+              <img class="shot" [src]="img.url" alt="" />
+            }
+          </a>
+          <div class="info">
+            <a class="name" [routerLink]="['/p', line.merchandise.product.handle]" (click)="cart.close()">
               {{ line.merchandise.product.title }}
             </a>
-            <small>{{ line.merchandise.title }}</small>
-            <div class="qty">
-              <button type="button" (click)="cart.setQuantity(line.id, line.quantity - 1)" aria-label="Decrease">−</button>
-              <span>{{ line.quantity }}</span>
-              <button type="button" (click)="cart.setQuantity(line.id, line.quantity + 1)" aria-label="Increase">+</button>
+            <span class="size">Size {{ line.merchandise.title }}</span>
+            <div class="qty" role="group" [attr.aria-label]="'Quantity of ' + line.merchandise.product.title">
+              <button type="button" class="step" [disabled]="cart.busy()"
+                (click)="cart.setQuantity(line.id, line.quantity - 1)"
+                [attr.aria-label]="line.quantity === 1 ? 'Remove ' + line.merchandise.product.title : 'Decrease quantity'">−</button>
+              <span class="count" aria-live="polite">{{ line.quantity }}</span>
+              <button type="button" class="step" [disabled]="cart.busy()"
+                (click)="cart.setQuantity(line.id, line.quantity + 1)" aria-label="Increase quantity">+</button>
             </div>
           </div>
-          <span class="price">{{ line.cost | money }}</span>
+          <div class="side">
+            <span class="price">{{ line.cost | money }}</span>
+            <button type="button" class="remove" [disabled]="cart.busy()" (click)="cart.remove(line.id)">Remove</button>
+          </div>
         </li>
       }
     </ul>
 
-    <footer>
-      <p><span>Subtotal</span><b>{{ cart.cart()!.subtotal | money }}</b></p>
+    <footer class="foot">
+      <div class="box totals">
+        <p class="row"><span>Subtotal</span><span>{{ cart.cart()!.subtotal | money }}</span></p>
+        <p class="note">Shipping &amp; taxes calculated at checkout.</p>
+      </div>
       @if (cart.error()) {
-        <p class="err">{{ cart.error() }}</p>
+        <p class="box err" role="alert">{{ cart.error() }}</p>
       }
-      <button type="button" class="checkout" [disabled]="cart.busy()" (click)="cart.checkout()">Checkout</button>
-      <small>Shipping & taxes calculated at checkout.</small>
+      <button type="button" class="btn checkout" [disabled]="cart.busy()" (click)="cart.checkout()">
+        {{ cart.busy() ? 'Updating…' : 'Checkout' }}
+      </button>
     </footer>
   } @else {
-    <p class="empty">Your bag is empty. Go catch something.</p>
+    <div class="empty">
+      <p class="box">Your bag is empty.</p>
+      <a class="btn" routerLink="/shop" (click)="cart.close()">Go to the shop</a>
+    </div>
   }
-</aside>
+</div>
