@@ -194,6 +194,8 @@ export class PageShell implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Browser chrome (Android/Chrome) matches the grey bar on inner pages.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#606060');
     window.addEventListener('wheel', this.reshuffle, { passive: true });
     // scroll does not bubble; capture catches window and inner scrollers (e.g. the product gallery)
     window.addEventListener('scroll', this.reshuffle, { passive: true, capture: true });

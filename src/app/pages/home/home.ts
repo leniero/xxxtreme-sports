@@ -161,6 +161,5 @@ export class Home implements AfterViewInit, OnDestroy {
   }
   ngOnDestroy(): void {
     document.documentElement.classList.remove('landing-page');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#e9e6df');
     this.destroyed = true; clearTimeout(this.timer); this.first.nativeElement.pause(); this.second.nativeElement.pause(); }
 }

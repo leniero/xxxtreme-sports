@@ -26,9 +26,13 @@
 
 html, body { margin: 0; }
 
+/* Base colour is black: iPhone Safari tints its status bar and toolbar from it, and the
+   landing video sits on black. Inner pages are fully covered by the pattern and grey bar. */
+html { background: #000; }
+
 body {
   min-height: 100svh;
-  background: var(--paper);
+  background: #000;
   color: var(--ink);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -195,7 +199,7 @@ a.xs-card:hover, a.xs-card:focus-visible { background: rgb(160 160 160 / 0.95); 
 
 /* Landing page: black edge to edge, so phone browser chrome areas don't show paper colour. */
 html.landing-page,
-html.landing-page body { background: #000; }
+html.landing-page body { background: #000; overscroll-behavior: none; }
 
 /* Phones: bigger type and tap targets, and a compact page title (no meta line). */
 @media (max-width: 760px) {

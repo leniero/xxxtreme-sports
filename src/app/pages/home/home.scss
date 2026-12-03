@@ -156,10 +156,15 @@
 
 /* ─── Phones / portrait: full-bleed video and a big, tappable menu ─────────── */
 @media (max-aspect-ratio: 1/1) {
-  /* Fill the whole screen, including behind the browser toolbars. */
-  .landing { position: fixed; inset: 0; height: 100lvh; }
+  /* Fill the whole screen, behind the status bar and the browser toolbar.
+     iPhone Safari keeps position:fixed boxes out of those strips (and paints them a flat
+     colour), so the video stays in normal page flow at the large-viewport height. */
+  .landing { position: relative; height: 100lvh; }
 
-  .stage { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none; }
+  .stage {
+    --card-top: max(9svh, calc(env(safe-area-inset-top) + 14px));
+    left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none;
+  }
   /* Text headings share one cap height, sized so COLLECTIONS (the widest) fits the screen. */
   .column { --h: min(40px, 6.4vw, 5.4svh); --top: 17%; }
   .column:nth-child(2) { --top: 28%; }
@@ -176,13 +181,14 @@
   }
 
   /* Open: a large photo card with the heading at the top and real-text links below. */
-  .photo { left: 5vw; top: 9svh; width: 90vw; height: 76svh; }
-  .open .heading { top: calc(9svh + 26px); }
+  .photo { left: 5vw; top: var(--card-top); width: 90vw; height: 76svh; }
+  /* Heading sits below the close button so long words never run under it. */
+  .open .heading { top: calc(var(--card-top) + 76px); }
   .stage:has(.open) .column:not(.open) .heading { opacity: 0; pointer-events: none; }
 
   .submenu {
     left: 9vw;
-    top: calc(9svh + 26px + var(--h) + 18px);
+    top: calc(var(--card-top) + 76px + var(--h) + 18px);
     width: 82vw;
     height: auto;
   }
@@ -211,7 +217,7 @@
     position: absolute;
     z-index: 4;
     right: calc(5vw + 10px);
-    top: calc(9svh + 10px);
+    top: calc(max(9svh, env(safe-area-inset-top) + 14px) + 10px);
     width: 48px;
     height: 48px;
     border: 2px solid #fff;
