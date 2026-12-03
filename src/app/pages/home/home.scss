@@ -142,3 +142,18 @@
   .photo, .submenu { transition: none; }
   .grain { animation: none; }
 }
+
+/* Labels for screen readers only. Kept here (not just in styles.scss) so the landing page
+   never shows them, even if the global stylesheet is late or cached. */
+.heading .visually-hidden,
+.links .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

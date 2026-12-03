@@ -16,5 +16,15 @@ import { CartDrawer } from './layout/cart-drawer/cart-drawer';
     </main>
     <app-cart-drawer />
   `,
+  styles: `
+    .skip-link {
+      position: fixed; top: 8px; left: 8px; z-index: 10000;
+      padding: 10px 16px; background: #000; color: #fff;
+      font: 500 14px 'Helvetica Neue', Helvetica, Arial, sans-serif; text-decoration: none;
+      transform: translateY(-200%);
+    }
+    .skip-link:focus-visible { transform: none; outline: 2px solid #fff; outline-offset: 2px; }
+    main:focus { outline: none; }
+  `,
 })
 export class App {}
