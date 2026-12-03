@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PrintScreen } from '../../motion/print-screen/print-screen';
 
 /** Heading/submenu artwork positions from the Processing layout: [hx, hy, hw, hh, sx, sy, sw, sh]. */
 const LAYOUT = [
@@ -56,7 +57,12 @@ const LINKS: MenuLink[][] = [
 /** Where each big heading goes when clicked. Shop and Collections both land on all products. */
 const HEADING_PATHS = ['/shop', '/collections', '/about', '/club', '/contact'];
 
-@Component({ selector: 'app-home', imports: [RouterLink], templateUrl: './home.html', styleUrl: './home.scss' })
+@Component({
+  selector: 'app-home',
+  imports: [RouterLink, PrintScreen],
+  templateUrl: './home.html',
+  styleUrl: './home.scss',
+})
 export class Home implements AfterViewInit, OnDestroy {
   @ViewChild('first') first!: ElementRef<HTMLVideoElement>;
   @ViewChild('second') second!: ElementRef<HTMLVideoElement>;

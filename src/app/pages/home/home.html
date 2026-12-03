@@ -2,6 +2,8 @@
   <div class="film" aria-hidden="true">
     <video #first class="background" [class.visible]="front() === 0" src="landing/videos/video_01.mp4" poster="landing/poster.jpg" muted loop playsinline preload="auto"></video>
     <video #second class="background" [class.visible]="front() === 1" muted loop playsinline preload="none"></video>
+    <!-- Printed-page treatment (CMYK halftone) over the low-res footage -->
+    <app-print-screen [source]="front() === 0 ? first : second" poster="landing/poster.jpg" />
   </div>
   <div class="grain" aria-hidden="true"></div>
   <nav class="stage" aria-label="Main navigation" (mouseleave)="active.set(-1)" (pointermove)="clearOutside($event)" (keydown.escape)="active.set(-1)">

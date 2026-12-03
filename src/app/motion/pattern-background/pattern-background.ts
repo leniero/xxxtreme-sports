@@ -252,6 +252,7 @@ const MOTIFS = buildMotifs();
 @Component({
   selector: 'app-pattern-background',
   template: `<canvas #canvas aria-hidden="true"></canvas>`,
+  host: { '[class.transparent]': 'transparent()' },
   styles: `
     :host {
       position: fixed;
@@ -261,6 +262,8 @@ const MOTIFS = buildMotifs();
       display: block;
       background: #fff;
     }
+    /* Overlay mode (landing videos): no paper, just the motifs. */
+    :host(.transparent) { position: absolute; background: none; }
     canvas {
       display: block;
       width: 100%;
@@ -270,6 +273,8 @@ const MOTIFS = buildMotifs();
 })
 export class PatternBackground implements AfterViewInit, OnDestroy {
   readonly columns = input(16);
+  /** Draw only the motifs on a clear canvas, for layering over video. */
+  readonly transparent = input(false);
 
   @ViewChild('canvas', { static: true }) private canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -284,7 +289,7 @@ export class PatternBackground implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
-    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.ctx = canvas.getContext('2d', { alpha: this.transparent() });
     this.resize();
     if (typeof ResizeObserver !== 'undefined') {
       this.ro = new ResizeObserver(() => this.resize());
@@ -375,8 +380,12 @@ export class PatternBackground implements AfterViewInit, OnDestroy {
     const canvas = this.canvasRef.nativeElement;
     if (!ctx) return;
 
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (this.transparent()) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     ctx.save();
     ctx.scale(this.patternScale, this.patternScale);

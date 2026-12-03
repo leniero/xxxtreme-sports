@@ -68,9 +68,9 @@ body {
   color: #000;
 }
 
-/* Leave room for the logo, which sits under the bar on the right on phones. */
+/* Phones: the logo lives in the bar, so pages start just below it. */
 @media (max-width: 700px) {
-  .xs-page { padding-top: calc(var(--top-bar-h) + 96px); }
+  .xs-page { padding-top: calc(var(--top-bar-h) + 28px); }
 }
 
 .xs-box { background: var(--panel-bg); }

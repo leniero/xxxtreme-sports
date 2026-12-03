@@ -1,0 +1,77 @@
+<app-page-shell>
+  <div class="shop">
+    <div class="stage">
+      <h1 class="lettering shop-title">
+        <img src="shop/txt_shop.png" alt="Shop" width="399" height="115" />
+      </h1>
+
+      <nav class="shop-nav" aria-label="Shop sections">
+        <button type="button" class="lettering nav-featured" [class.on]="view() === 'featured'"
+          [attr.aria-pressed]="view() === 'featured'" (click)="show('featured', true)">
+          <img src="shop/txt_featured.png" alt="Featured" width="254" height="48" />
+        </button>
+        <button type="button" class="lettering nav-sale" [class.on]="view() === 'sale'"
+          [attr.aria-pressed]="view() === 'sale'" (click)="show('sale', true)">
+          <img src="shop/txt_sale.png" alt="Sale" width="138" height="49" />
+        </button>
+        <a class="lettering nav-customs" routerLink="/contact" fragment="form">
+          <img src="shop/txt_customs.png" alt="Customs: ask about a custom piece" width="241" height="49" />
+        </a>
+      </nav>
+
+      <span id="categories" class="anchor" aria-hidden="true"></span>
+      <section class="cats" aria-labelledby="cats-h">
+        <h2 id="cats-h" class="visually-hidden">Categories</h2>
+        @for (c of categories; track c.id) {
+          <button type="button" class="cat" [style]="c.vars" [class.on]="view() === c.id"
+            [attr.aria-pressed]="view() === c.id" (click)="show(c.id, true)">
+            <img class="shape" [src]="'shop/shape_' + c.id + '.webp'" alt="" />
+            <img class="full" [src]="'shop/full_' + c.id + '.webp'" alt="" loading="lazy" />
+            <span class="lettering label">
+              <img [src]="'shop/txt_' + c.id + '.png'" [alt]="c.label" />
+            </span>
+          </button>
+        }
+      </section>
+
+      <h2 #allProducts id="all-products" class="lettering all-title" tabindex="-1">
+        <img src="shop/txt_all_products.png" alt="All products" width="1075" height="115" />
+      </h2>
+
+      @if (viewLabel(); as label) {
+        <p class="filter" role="status">
+          <span>Showing {{ label }} · {{ cards().length }} {{ cards().length === 1 ? 'piece' : 'pieces' }}</span>
+          <button type="button" (click)="show('all')">Show all</button>
+        </p>
+      }
+    </div>
+
+    @if (products.hasValue()) {
+      @if (cards().length) {
+        <ul class="cards" role="list">
+          @for (card of cards(); track card.product.id; let i = $index) {
+            <li>
+              <a class="card" [routerLink]="['/p', card.product.handle]">
+                <span class="pic">
+                  <img class="model" [src]="card.model" alt="" [attr.loading]="i < 3 ? 'eager' : 'lazy'" />
+                  <img class="flat" [src]="card.flat" alt="" loading="lazy" />
+                </span>
+                <span class="name">{{ card.product.title }}</span>
+                <span class="price">{{ card.price }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty">
+          <p>Nothing in {{ viewLabel() }} yet. Coming soon.</p>
+          <button type="button" (click)="show('all')">See all products</button>
+        </div>
+      }
+    } @else if (products.error()) {
+      <p class="empty" role="alert">The shop couldn't load. Please refresh the page.</p>
+    } @else {
+      <p class="empty" role="status">Loading…</p>
+    }
+  </div>
+</app-page-shell>

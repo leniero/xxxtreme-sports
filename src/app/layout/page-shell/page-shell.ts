@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, afterNextRender, inject, viewChild } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '../../core/cart/cart.service';
 import { BottleCursor } from '../../motion/bottle-cursor/bottle-cursor';
@@ -64,8 +64,9 @@ import { PatternBackground } from '../../motion/pattern-background/pattern-backg
     .wordmark:focus-visible, .bar-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .brand-logo:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 
+    /* Home button: pinned under the bar so it can be clicked from anywhere on the page. */
     .brand-logo {
-      position: absolute; z-index: 25;
+      position: fixed; z-index: 45;
       top: calc(var(--top-bar-h) + clamp(16px, 3.15svh, 34px));
       right: clamp(20px, 4.16vw, 80px);
       width: clamp(78px, 7.8vw, 150px);
@@ -78,7 +79,10 @@ import { PatternBackground } from '../../motion/pattern-background/pattern-backg
       .top-bar { justify-content: center; padding: 6px 10px; }
       .bar-nav { flex-wrap: wrap; justify-content: center; gap: 8px 14px; overflow: visible; }
       .bar-link { font-size: 11px; padding: 4px 0; }
-      .brand-logo { width: 64px; top: calc(var(--top-bar-h) + 12px); right: 14px; }
+      /* Phones: the home button sits inside the bar, on the left, so it never covers content. */
+      .top-bar { padding-left: 58px; }
+      .brand-logo { width: 38px; top: calc((var(--top-bar-h) - 41px) / 2); left: 12px; right: auto; z-index: 46; }
+      .logo-glow { inset: -12%; width: 124%; height: 124%; }
     }
   `,
 })
@@ -96,6 +100,16 @@ export class PageShell implements OnInit, OnDestroy {
   ];
 
   private readonly reshuffle = () => this.pattern()?.shuffle();
+
+  constructor() {
+    // Deep links from the landing menu (/club#events, /shop#categories…): the router scrolls
+    // before a lazy page has drawn, so jump to the section once this page is on screen.
+    afterNextRender(() => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) return;
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
+    });
+  }
 
   ngOnInit(): void {
     window.addEventListener('wheel', this.reshuffle, { passive: true });

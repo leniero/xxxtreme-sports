@@ -1,0 +1,269 @@
+// Design px → page px. The sketch is 1920 wide; `.shop` is the size container.
+@function u($px) {
+  @return calc(#{$px} * 100cqw / 1920);
+}
+// Same, for a custom property set per category (design px, unitless)
+@function v($name, $offset: 0) {
+  @return calc((var(--#{$name}) + #{$offset}) * 100cqw / 1920);
+}
+
+$panel: rgb(178 178 178 / 0.933);
+$panel-hover: rgb(150 150 150);
+$ease: cubic-bezier(0.22, 0.8, 0.25, 1);
+
+// Lettering on its own grey box; x/y/w/h are the lettering's design box.
+@mixin box($x, $y, $w, $h, $px: 14, $py: 12) {
+  left: u($x - $px);
+  top: u($y - $py);
+  padding: u($py) u($px);
+  img { width: u($w); height: u($h); }
+}
+
+:host { display: block; }
+
+.shop {
+  container-type: inline-size;
+  position: relative;
+  z-index: 10;
+  font-family: var(--font-item);
+  color: #000;
+}
+
+.stage { position: relative; height: u(1092); }
+
+// Target for /shop#categories (the landing menu link)
+.anchor { position: absolute; top: u(250); scroll-margin-top: calc(var(--top-bar-h) + 12px); }
+
+.lettering {
+  position: absolute;
+  margin: 0;
+  border: 0;
+  display: block;
+  background: $panel;
+  color: #000;
+  text-decoration: none;
+
+  img { display: block; }
+}
+
+button.lettering, a.lettering {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+
+  &:hover, &:focus-visible, &.on { background: $panel-hover; }
+}
+
+.shop-title { @include box(79.1, 107.4, 209, 60.2); }
+.nav-featured { @include box(386.1, 126.8, 133.1, 25.1); }
+.nav-sale { @include box(620.8, 127.8, 72.3, 25.7); }
+.nav-customs { @include box(797.9, 127.8, 126.3, 25.7); }
+.all-title { @include box(81.2, 970.7, 563.2, 60.2); outline: none; }
+
+// ── Categories: the shaped image opens out into the full photo ──
+.cat {
+  position: absolute;
+  left: v(sx);
+  top: v(sy);
+  width: v(sw);
+  height: v(sh);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover, &:focus-visible { z-index: 3; }
+  &:focus-visible { outline: none; }
+  &:focus-visible .label { outline: 3px solid #000; outline-offset: 3px; }
+}
+
+.shape, .full { position: absolute; display: block; }
+
+.shape {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 300ms $ease;
+}
+
+.full {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: left 380ms $ease, top 380ms $ease, width 380ms $ease, height 380ms $ease, opacity 300ms $ease;
+}
+
+.cat:hover, .cat:focus-visible {
+  .shape { opacity: 0; }
+  .full { left: v(fx); top: v(fy); width: v(fw); height: v(fh); opacity: 1; }
+}
+
+.label {
+  position: absolute;
+  left: v(tx, -14);
+  top: v(ty, -10);
+  padding: u(10) u(14);
+  transition: background-color 120ms ease;
+
+  img { width: v(tw); height: v(th); }
+}
+
+.cat.on .label, .cat:hover .label { background: $panel-hover; }
+
+.filter {
+  position: absolute;
+  left: u(680);
+  top: u(980);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: u(16);
+  padding: u(10) u(16);
+  background: $panel;
+  font-size: max(14px, #{u(20)});
+}
+
+.filter button, .empty button {
+  border: 2px solid #000;
+  background: rgb(178 178 178);
+  color: #000;
+  padding: 4px 12px;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover, &:focus-visible { background: $panel-hover; }
+}
+
+// ── All products: three per row ──
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 u(120) u(143);
+  display: grid;
+  grid-template-columns: repeat(3, u(476));
+  gap: u(70) u(55);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: $panel;
+  color: #000;
+  text-decoration: none;
+
+  &:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+}
+
+.pic {
+  grid-column: 1 / -1;
+  position: relative;
+  height: u(640);
+  border-bottom: 2px solid #000;
+}
+
+.model, .flat {
+  position: absolute;
+  object-fit: contain;
+  object-position: center bottom;
+  transition: opacity 280ms $ease;
+}
+
+.model { inset: u(24); width: calc(100% - #{u(48)}); height: calc(100% - #{u(48)}); }
+.flat { inset: u(40); width: calc(100% - #{u(80)}); height: calc(100% - #{u(80)}); opacity: 0; }
+
+.card:hover, .card:focus-visible {
+  .model { opacity: 0; }
+  .flat { opacity: 1; }
+}
+
+.name, .price {
+  height: u(64);
+  display: flex;
+  align-items: center;
+  font-size: max(14px, #{u(26)});
+}
+
+.name { padding: 0 u(20); }
+.price { padding-right: u(20); color: rgb(55 55 55); }
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  width: fit-content;
+  margin: 0 0 u(120) u(143);
+  padding: 18px 22px;
+  background: $panel;
+  font-size: 17px;
+
+  p { margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shape, .full, .model, .flat { transition: none; }
+}
+
+// ── Phones and narrow tablets: stacked layout ──
+@media (max-width: 820px) {
+  .stage {
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 12px;
+    padding: calc(var(--top-bar-h) + 28px) 16px 24px;
+  }
+
+  .lettering, .filter { position: static; padding: 8px 12px; }
+  .anchor { position: static; width: 100%; height: 0; }
+  .shop-title img { width: 150px; height: auto; }
+  .shop-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+  .shop-nav img { width: auto; height: 17px; }
+
+  .cats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 14px;
+    margin: 14px 0 10px;
+  }
+
+  .cat {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    gap: 10px;
+  }
+
+  .shape { position: static; width: 100%; height: auto; max-height: 220px; object-fit: contain; }
+  .full { display: none; }
+  .cat:hover .shape, .cat:focus-visible .shape { opacity: 1; }
+  .label { position: static; padding: 6px 10px; }
+  .label img { width: auto; height: 17px; }
+
+  .all-title { max-width: 100%; }
+  .all-title img { width: min(330px, 100%); height: auto; }
+  .filter { width: 100%; font-size: 15px; gap: 12px; }
+
+  .cards {
+    padding: 0 16px 60px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 22px 14px;
+  }
+
+  .pic { height: min(120vw, 460px); }
+  .model { inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); }
+  .flat { inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); }
+  .name, .price { height: 52px; font-size: 17px; }
+  .name { padding: 0 14px; }
+  .price { padding-right: 14px; }
+  .empty { margin: 0 16px 60px; }
+}
