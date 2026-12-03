@@ -23,4 +23,19 @@ describe('mock catalogue', () => {
     expect(handles.size).toBe(MOCK_PRODUCTS.length);
     expect(MOCK_PRODUCTS.every((p) => p.variants.length > 0)).toBe(true);
   });
+
+  it('includes all five product pages with cutout and glow images', () => {
+    expect(MOCK_PRODUCTS.map((p) => p.handle)).toEqual([
+      'team-palestine-i',
+      'power-tank-top',
+      'team-omar',
+      'team-palestine-ii',
+      'team-poppers',
+    ]);
+    for (const product of MOCK_PRODUCTS) {
+      expect(product.subtitle).toBeTruthy();
+      expect(product.images.length).toBeGreaterThanOrEqual(5);
+      expect(product.images.every((img) => Boolean(img.url && img.glowUrl && img.designWidth && img.designHeight))).toBe(true);
+    }
+  });
 });

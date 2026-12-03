@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       // native View Transitions API on every navigation: product morphs, page wipes
       withViewTransitions({ skipInitialTransition: true }),
-      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
     ),
   ],
 };

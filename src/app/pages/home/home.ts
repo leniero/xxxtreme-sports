@@ -1,46 +1,137 @@
-import { Component, inject, resource, signal } from '@angular/core';
-import { CatalogService } from '../../core/shopify/catalog.service';
-import { CollageLayer, CollageStage } from '../../motion/collage-stage/collage-stage';
-import { FrameLoop } from '../../motion/frame-loop.service';
-import { ProductCloud } from '../../motion/product-cloud/product-cloud';
-import { ProductGrid } from '../../ui/product-grid/product-grid';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-@Component({
-  selector: 'app-home',
-  imports: [CollageStage, ProductCloud, ProductGrid],
-  templateUrl: './home.html',
-  styleUrl: './home.scss',
-})
-export class Home {
-  protected readonly catalog = inject(CatalogService);
-  protected readonly loop = inject(FrameLoop);
-  protected readonly products = resource({ loader: () => this.catalog.products(24) });
-  protected readonly view = signal<'cloud' | 'grid'>('cloud');
-  protected readonly turbulence = signal(1);
+/** Heading/submenu artwork positions from the Processing layout: [hx, hy, hw, hh, sx, sy, sw, sh]. */
+const LAYOUT = [
+  [150.4, 1.6, 98.1, 22.5, 150.4, 48.2, 190.6, 101.3],
+  [466.3, 2.4, 275, 22.5, 467.1, 49, 306.3, 102.1],
+  [872.4, -69.9, 180.1, 193.8, 829.7, 154.4, 282.2, 73.2],
+  [1171.5, 5.6, 188.1, 22.5, 1169.8, 53.1, 257.3, 101.3],
+  [1585.5, 4.8, 174.5, 22.5, 1587.1, 57.9, 190.6, 73.2],
+];
 
-  /**
-   * Back layer of the collage — sits behind the products.
-   * Swap these for the brand's transparent PNGs / alpha WebMs in /public/collage.
-   * Video example:
-   *   { kind: 'video', src: 'collage/smoke.webm', hevc: 'collage/smoke.mov', x: 50, y: 50, w: 40 }
-   */
-  protected readonly back: CollageLayer[] = [
-    { src: 'collage/halftone.svg', x: 18, y: 30, w: 34, depth: -0.4, spin: 2, blend: 'multiply' },
-    { src: 'collage/halftone.svg', x: 86, y: 78, w: 26, depth: -0.2, spin: -3, blend: 'multiply' },
-    { src: 'collage/wire.svg', x: 50, y: 88, w: 90, depth: 0.15, rotate: -4, float: 4 },
-    { src: 'collage/checker.svg', x: 82, y: 22, w: 18, depth: 0.25, rotate: 9 },
-    { src: 'collage/scribble.svg', x: 30, y: 70, w: 38, depth: 0.35, rotate: -8 },
-  ];
+/** Hover photo card, in 1920×1080 design px. */
+const PHOTO_W = 320;
+const PHOTO_H = 420;
+const PHOTO_PAD = 28;
 
-  /** Front layer — floats over the products (pointer-events: none, so they stay clickable). */
-  protected readonly front: CollageLayer[] = [
-    { src: 'collage/chrome-star.svg', x: 9, y: 82, w: 12, depth: 1.1, spin: 14 },
-    { src: 'collage/chrome-star.svg', x: 92, y: 46, w: 6, depth: 1.4, spin: -24 },
-    { src: 'collage/sticker.svg', x: 78, y: 86, w: 13, depth: 0.9, spin: 6 },
-    { src: 'collage/tape.svg', x: 22, y: 12, w: 22, depth: 0.8, rotate: -12, opacity: 0.95 },
-  ];
+interface MenuLink {
+  label: string;
+  path: string;
+  query?: Record<string, string>;
+  fragment?: string;
+}
 
-  toggleView(): void {
-    this.view.update((v) => (v === 'cloud' ? 'grid' : 'cloud'));
+const LINKS: MenuLink[][] = [
+  [
+    { label: 'Featured', path: '/shop', fragment: 'featured' },
+    { label: 'Sale', path: '/shop', fragment: 'sale' },
+    { label: 'Categories', path: '/shop', fragment: 'categories' },
+    { label: 'Product page', path: '/p/team-palestine-i' },
+  ],
+  [
+    { label: 'Current season', path: '/collections', fragment: 'current-season' },
+    { label: 'Archive', path: '/collections', fragment: 'archive' },
+    { label: 'Collection page', path: '/collections', fragment: 'collection-page' },
+    { label: 'Special collections', path: '/collections', fragment: 'special-collections' },
+  ],
+  [
+    { label: 'About the brand', path: '/about' },
+    { label: 'About the designer', path: '/about/designer' },
+    { label: 'Media', path: '/media' },
+  ],
+  [
+    { label: 'Dress 2 impress', path: '/club', fragment: 'dress-2-impress' },
+    { label: 'Articles', path: '/club', fragment: 'articles' },
+    { label: 'Events', path: '/club', fragment: 'events' },
+    { label: 'Special projects', path: '/club', fragment: 'special-projects' },
+  ],
+  [
+    { label: 'Contact form', path: '/contact', fragment: 'form' },
+    { label: 'Stockists', path: '/contact', fragment: 'stockists' },
+    { label: 'Emails', path: '/contact', fragment: 'emails' },
+  ],
+];
+
+/** Where each big heading goes when clicked. Shop and Collections both land on all products. */
+const HEADING_PATHS = ['/shop', '/collections', '/about', '/club', '/contact'];
+
+@Component({ selector: 'app-home', imports: [RouterLink], templateUrl: './home.html', styleUrl: './home.scss' })
+export class Home implements AfterViewInit, OnDestroy {
+  @ViewChild('first') first!: ElementRef<HTMLVideoElement>;
+  @ViewChild('second') second!: ElementRef<HTMLVideoElement>;
+  protected readonly active = signal(-1);
+  protected readonly front = signal(0);
+  protected readonly paused = signal(false);
+  protected readonly columns = ['shop', 'collections', 'logo', 'club', 'contact'].map((name, i) => {
+    const l = LAYOUT[i];
+    const left = Math.min(l[0], l[4]);
+    const mid = (left + Math.max(l[0] + l[2], l[4] + l[6])) / 2;
+    const centre = 960 + (i - 2) * 360;
+    const hx = centre + (l[0] - mid) * 0.75;
+    const hy = 540 + l[1] * 0.75;
+    const isLogo = name === 'logo';
+    // Text columns: card starts just left of / above the heading so the heading + links sit inside it.
+    // Logo column: card is centred on the logo + links block and starts just above the logo.
+    const rawPx = isLogo ? centre - PHOTO_W / 2 : hx - PHOTO_PAD;
+    const px = Math.min(Math.max(rawPx, 8), 1920 - PHOTO_W - 8);
+    const py = isLogo ? hy - PHOTO_PAD : hy - PHOTO_PAD * 2;
+    return {
+      name,
+      label: ['Shop', 'Collections', 'About XXXtreme', 'The Club', 'Contact'][i],
+      path: HEADING_PATHS[i],
+      hx, hy, hw: l[2] * 0.75, hh: l[3] * 0.75,
+      sx: centre + (l[4] - mid) * 0.75, sy: 540 + l[5] * 0.75, sw: l[6] * 0.75, sh: l[7] * 0.75,
+      px, py, pw: PHOTO_W, ph: PHOTO_H,
+      links: LINKS[i],
+    };
+  });
+  private lastPointer = 'mouse';
+  protected notePointer(event: PointerEvent): void {
+    this.lastPointer = event.pointerType;
   }
+  /**
+   * Mouse and keyboard: the heading is a normal link straight to its page.
+   * Touch has no hover, so the first tap opens the menu and a second tap follows the link.
+   */
+  protected headingClick(event: MouseEvent, i: number): void {
+    if (this.lastPointer === 'touch' && this.active() !== i) {
+      event.preventDefault();
+      this.active.set(i);
+    }
+  }
+  protected clearOutside(event: PointerEvent): void {
+    if (event.target === event.currentTarget) this.active.set(-1);
+  }
+  private timer?: ReturnType<typeof setTimeout>;
+  private clip = 0;
+  private destroyed = false;
+  private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ngAfterViewInit(): void {
+    if (this.reduced) { this.paused.set(true); return; }
+    void this.first.nativeElement.play().catch(() => this.paused.set(true));
+    this.schedule();
+  }
+  private schedule(): void { this.timer = setTimeout(() => void this.advance(), 7000); }
+  private async advance(): Promise<void> {
+    if (this.paused() || this.destroyed) return;
+    const next = this.front() === 0 ? this.second.nativeElement : this.first.nativeElement;
+    this.clip = (this.clip + 1) % 14;
+    next.src = `landing/videos/video_${String(this.clip + 1).padStart(2, '0')}.mp4`;
+    next.load();
+    try {
+      await next.play();
+      if (this.destroyed || this.paused()) { next.pause(); return; }
+      const old = this.front() === 0 ? this.first.nativeElement : this.second.nativeElement;
+      this.front.set(1 - this.front()); old.pause();
+    } catch { /* Keep the current clip visible if a file cannot play. */ }
+    if (!this.destroyed && !this.paused()) this.schedule();
+  }
+  protected togglePlayback(): void {
+    this.paused.update((v) => !v); clearTimeout(this.timer);
+    const current = this.front() === 0 ? this.first.nativeElement : this.second.nativeElement;
+    if (this.paused()) current.pause();
+    else { void current.play().catch(() => this.paused.set(true)); this.schedule(); }
+  }
+  ngOnDestroy(): void { this.destroyed = true; clearTimeout(this.timer); this.first.nativeElement.pause(); this.second.nativeElement.pause(); }
 }

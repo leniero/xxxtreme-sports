@@ -45,3 +45,5 @@ Thumbs.db
 
 # Local preview bundles
 .dist-preview.tgz
+.vercel
+.env*

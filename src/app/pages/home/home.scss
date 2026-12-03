@@ -1,76 +1,144 @@
-:host { display: block; }
+:host { display: block; background: #000; }
 
-.stage {
-  position: relative;
-  height: 100svh;
-  min-height: 560px;
-  overflow: hidden;
-}
+.landing { position: relative; height: 100svh; overflow: hidden; background: #000; }
 
-.wordmark {
+/* Video always covers the full viewport and keeps its proportions (cropped, never stretched). */
+.film { position: absolute; inset: 0; overflow: hidden; }
+.background {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  margin: 0;
-  font: 800 clamp(64px, 17vw, 300px) / 0.78 var(--font-display);
-  letter-spacing: -0.06em;
-  text-align: center;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--ink);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+}
+.background.visible { opacity: 1; }
+
+/* Soft film grain over the footage to hide the low source resolution. */
+.grain {
+  position: absolute;
+  inset: -120px;
+  z-index: 1;
   pointer-events: none;
-  user-select: none;
-
-  span:nth-child(2) { color: var(--ink); -webkit-text-stroke: 0; }
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: grain 0.9s steps(1) infinite;
 }
 
-.cloud, .grid {
+/* Subtle vignette softens the edges of the upscaled footage. */
+.landing::after {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.35) 100%);
 }
 
-.grid { overflow-y: auto; padding: 96px 16px 80px; }
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  12% { transform: translate(-37px, 21px); }
+  25% { transform: translate(28px, -44px); }
+  37% { transform: translate(-61px, -12px); }
+  50% { transform: translate(49px, 33px); }
+  62% { transform: translate(-18px, 57px); }
+  75% { transform: translate(66px, -26px); }
+  87% { transform: translate(-44px, -58px); }
+}
 
-.front { z-index: 20; }
-
-.status {
+/*
+ * Navigation stage: a centred 16:9 box in 1920×1080 design space. Because its aspect ratio
+ * is fixed, horizontal and vertical percentages scale uniformly, so the logo, headings and
+ * photo cards keep their proportions on every screen shape.
+ */
+.stage {
   position: absolute;
+  z-index: 2;
   left: 50%;
-  bottom: 18%;
-  transform: translateX(-50%);
-  font: 600 12px var(--font-ui);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  top: 50%;
+  width: min(100%, calc(100svh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+}
+.column { position: absolute; inset: 0; pointer-events: none; }
+
+.photo {
+  position: absolute;
+  left: calc(var(--px) / 1920 * 100%);
+  top: calc(var(--py) / 1080 * 100%);
+  width: calc(var(--pw) / 1920 * 100%);
+  height: calc(var(--ph) / 1080 * 100%);
+  overflow: hidden;
+  clip-path: inset(0 0 100%);
+  transition: clip-path 180ms ease-out;
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.heading {
+  display: block;
+  position: absolute;
+  left: calc(var(--hx) / 1920 * 100%);
+  top: calc(var(--hy) / 1080 * 100%);
+  width: calc(var(--hw) / 1920 * 100%);
+  height: calc(var(--hh) / 1080 * 100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.heading::before { content: ''; position: absolute; inset: -12px; }
+.art { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0.863); }
+.shadow {
+  position: absolute;
+  left: calc(-6 / var(--hw) * 100%);
+  top: calc(-6 / var(--hh) * 100%);
+  width: calc((var(--hw) + 12) / var(--hw) * 100%);
+  height: calc((var(--hh) + 12) / var(--hh) * 100%);
+  object-fit: contain;
+  opacity: 0.59;
 }
 
-.blink { animation: blink 1s steps(2) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
+.submenu {
+  position: absolute;
+  left: calc(var(--sx) / 1920 * 100%);
+  top: calc(var(--sy) / 1080 * 100%);
+  width: calc(var(--sw) / 1920 * 100%);
+  height: calc(var(--sh) / 1080 * 100%);
+  opacity: 0;
+  clip-path: inset(0 0 100%);
+  transition: clip-path 180ms ease-out, opacity 180ms;
+}
+.sub-art { width: 100%; height: 100%; object-fit: contain; display: block; }
+.links { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.links a { flex: 1; width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; pointer-events: auto; }
+.links a:hover { background: #ffffff25; }
 
-.controls {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 600 11px var(--font-ui);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.open { z-index: 1; }
+.open .photo { clip-path: inset(0); pointer-events: auto; }
+.open .art { filter: none; }
+.open .shadow { opacity: 0; }
+.open .submenu { opacity: 1; clip-path: inset(0); pointer-events: auto; }
 
-  button, label, .mock {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    padding: 8px 12px;
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    cursor: pointer;
-  }
+.heading:focus-visible, .links :focus-visible { outline: 2px solid white; outline-offset: 5px; }
 
-  .mock { background: var(--hot); color: var(--paper); border-color: var(--hot); cursor: default; }
-  input { accent-color: var(--ink); width: 90px; }
+.playback { position: absolute; z-index: 3; right: 14px; bottom: 12px; border: 1px solid #ffffff60; background: #0005; color: white; cursor: pointer; padding: 5px 9px; }
+
+@media (max-aspect-ratio: 1/1) {
+  .stage { left: 0; top: 15%; width: 100%; height: 75%; aspect-ratio: auto; translate: none; }
+  .column { top: calc(var(--mobile-row) * 18%); height: 20%; }
+  @for $i from 1 through 5 { .column:nth-child(#{$i}) { --mobile-row: #{$i - 1}; } }
+  .heading { left: 8%; top: 20%; width: calc(var(--hw) * 0.75px); height: calc(var(--hh) * 0.75px); }
+  .column:nth-child(3) .heading { width: 68px; height: 73.7px; top: 0; }
+  .photo { left: 45%; top: 0; width: 50%; height: 250px; }
+  .submenu { left: 48%; top: 48px; width: calc(var(--sw) * 0.65px); height: calc(var(--sh) * 0.65px); }
+  .column:nth-child(3) .submenu { top: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo, .submenu { transition: none; }
+  .grain { animation: none; }
 }

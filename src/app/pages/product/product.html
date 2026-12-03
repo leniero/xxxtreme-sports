@@ -1,50 +1,180 @@
+<app-page-shell>
 @if (product.value(); as p) {
   <article class="pdp">
-    <figure class="hero">
-      @if (hero(); as img) {
-        <img [src]="img.url" [alt]="img.altText ?? p.title" />
-      }
-    </figure>
+    <!-- Left fixed info & controls panel -->
+    <section class="panel" aria-label="Product details">
+      <div class="box title-box">
+        <h1>{{ p.title }}</h1>
+        <div class="meta">
+          <span class="subtitle">{{ p.subtitle ?? p.vendor }}</span>
+          <span class="price">{{ (variant()?.price ?? p.priceRange.min) | money }}</span>
+        </div>
+      </div>
 
-    <div class="info">
-      <a routerLink="/" class="back">← back to the swarm</a>
-      <h1>{{ p.title }}</h1>
-      <p class="price">{{ (variant()?.price ?? p.priceRange.min) | money }}</p>
+      <div class="box desc-box" [innerHTML]="p.descriptionHtml"></div>
+
+      <div class="actions">
+        <div class="actions-row">
+          <button
+            type="button"
+            class="btn"
+            [disabled]="!variant()?.availableForSale || cart.busy()"
+            (click)="addToBag()"
+          >
+            {{ variant()?.availableForSale ? (cart.busy() ? 'Adding…' : 'Add to Cart') : 'Sold Out' }}
+          </button>
+          <button type="button" class="btn" (click)="openGuide()">
+            View Size Guide
+          </button>
+        </div>
+        <button type="button" class="btn btn-wide" (click)="openOtherPrints()">
+          View other Prints
+        </button>
+      </div>
 
       @for (opt of p.options; track opt.name) {
         @if (opt.values.length > 1) {
-          <fieldset>
-            <legend>{{ opt.name }}</legend>
-            @for (val of opt.values; track val) {
-              <button
-                type="button"
-                class="pill"
-                [class.on]="selection()[opt.name] === val"
-                [attr.aria-pressed]="selection()[opt.name] === val"
-                (click)="select(opt.name, val)"
-              >
-                {{ val }}
-              </button>
-            }
+          <fieldset class="sizes">
+            <legend class="box size-legend">Select {{ opt.name }}:</legend>
+            <div class="size-row">
+              @for (val of opt.values; track val) {
+                <button
+                  type="button"
+                  class="size-btn"
+                  [class.selected]="selection()[opt.name] === val"
+                  [attr.aria-pressed]="selection()[opt.name] === val"
+                  (click)="select(opt.name, val)"
+                >
+                  {{ val }}
+                </button>
+              }
+            </div>
           </fieldset>
         }
       }
 
-      <button
-        type="button"
-        class="add"
-        appMagnetic="0.3"
-        [disabled]="!variant()?.availableForSale || cart.busy()"
-        (click)="addToBag()"
-      >
-        {{ variant()?.availableForSale ? (cart.busy() ? 'adding…' : 'add to bag') : 'sold out' }}
-      </button>
+      @if (toast(); as msg) {
+        <p class="toast" role="status" aria-live="polite">{{ msg }}</p>
+      }
+    </section>
 
-      <div class="desc" [innerHTML]="p.descriptionHtml"></div>
+    <!-- Right scrollable cutout image column -->
+    <div
+      #gallery
+      class="gallery"
+      role="region"
+      aria-label="Product gallery"
+      tabindex="0"
+    >
+      @for (img of galleryImages(); track img.url; let i = $index) {
+        <figure class="slot" [attr.data-slot]="i">
+          <div
+            class="cutout-frame"
+            [style.--dw]="img.designWidth ?? 520"
+            [style.--dh]="img.designHeight ?? 780"
+          >
+            @if (img.glowUrl) {
+              <img
+                class="glow"
+                [src]="img.glowUrl"
+                alt=""
+                aria-hidden="true"
+                [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+              />
+            }
+            <img
+              class="shot"
+              [class.hero-shot]="i === 0"
+              [src]="img.url"
+              [alt]="img.altText ?? p.title"
+              [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+              [attr.fetchpriority]="i === 0 ? 'high' : null"
+            />
+          </div>
+        </figure>
+      }
     </div>
+
+    @if (galleryImages().length > 1) {
+      <nav class="slot-dots" aria-label="Gallery images">
+        @for (img of galleryImages(); track img.url; let i = $index) {
+          <button
+            type="button"
+            class="dot"
+            [class.active]="activeSlot() === i"
+            [attr.aria-label]="'View image ' + (i + 1) + ' of ' + galleryImages().length"
+            [attr.aria-current]="activeSlot() === i ? 'true' : null"
+            (click)="scrollToSlot(i)"
+          ></button>
+        }
+      </nav>
+    }
   </article>
 } @else if (product.isLoading()) {
-  <p class="status">loading…</p>
+  <p class="status" role="status">Loading…</p>
 } @else {
-  <p class="status">Not found. <a routerLink="/">Back to the swarm</a></p>
+  <div class="status">
+    <h1 class="xs-label">Product not found</h1>
+    <a routerLink="/shop" class="btn">Back to Shop</a>
+  </div>
 }
+
+<!-- Size Guide native modal dialog -->
+<dialog #guideDialog class="modal" closedby="any" aria-labelledby="guide-title">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h1 id="guide-title">Size Guide</h1>
+      <button type="button" class="close-btn" autofocus (click)="closeDialog(guideDialog)">Close ×</button>
+    </div>
+    <p>This garment is designed with a compressive, close-to-body fit. Choose your true size for intended compression, or size up one size for a slightly more relaxed fit.</p>
+    <table class="size-table">
+      <thead>
+        <tr>
+          <th>Size</th>
+          <th>Chest (cm)</th>
+          <th>Waist (cm)</th>
+          <th>UK / EU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>XS</td><td>81–86</td><td>66–71</td><td>34 / 44</td></tr>
+        <tr><td>S</td><td>86–91</td><td>71–76</td><td>36 / 46</td></tr>
+        <tr><td>M</td><td>91–97</td><td>76–82</td><td>38 / 48</td></tr>
+        <tr><td>L</td><td>97–104</td><td>82–89</td><td>40 / 50</td></tr>
+        <tr><td>XL</td><td>104–112</td><td>89–97</td><td>42 / 52</td></tr>
+      </tbody>
+    </table>
+    <p class="modal-hint">Click outside or press Esc to close</p>
+  </div>
+</dialog>
+
+<!-- Other Prints native modal dialog -->
+<dialog #printsDialog class="modal modal-prints" closedby="any" aria-labelledby="prints-title">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h1 id="prints-title">Other Prints &amp; Pieces</h1>
+      <button type="button" class="close-btn" autofocus (click)="closeDialog(printsDialog)">Close ×</button>
+    </div>
+    <ul class="prints-grid">
+      @for (other of otherProducts(); track other.id) {
+        <li>
+          <a
+            [routerLink]="['/p', other.handle]"
+            class="print-card"
+            (click)="closeDialog(printsDialog)"
+          >
+            @if (other.featuredImage; as thumb) {
+              <img [src]="thumb.url" [alt]="other.title" loading="lazy" />
+            }
+            <span class="print-title">{{ other.title }}</span>
+            <span class="print-sub">{{ other.subtitle ?? other.vendor }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <div class="modal-foot">
+      <a routerLink="/shop" class="btn" (click)="closeDialog(printsDialog)">View all in Shop</a>
+    </div>
+  </div>
+</dialog>
+</app-page-shell>

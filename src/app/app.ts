@@ -1,14 +1,17 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CartDrawer } from './layout/cart-drawer/cart-drawer';
-import { SiteHeader } from './layout/site-header/site-header';
 
+/**
+ * The landing page draws its own navigation; every inner page wraps itself in
+ * <app-page-shell>, which provides the grey top bar, logo, pattern background and cursor.
+ */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SiteHeader, CartDrawer],
+  imports: [RouterOutlet, CartDrawer],
   template: `
-    <app-site-header />
-    <main>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" tabindex="-1">
       <router-outlet />
     </main>
     <app-cart-drawer />

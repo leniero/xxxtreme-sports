@@ -10,6 +10,11 @@ export interface Img {
   altText: string | null;
   width?: number | null;
   height?: number | null;
+  /** Optional soft white halo cutout rendered behind the product image. */
+  glowUrl?: string | null;
+  /** Target width/height in 1920x1080 design pixels for consistent garment scale. */
+  designWidth?: number | null;
+  designHeight?: number | null;
 }
 
 export interface SelectedOption {
@@ -46,6 +51,7 @@ export interface Product {
   id: string;
   handle: string;
   title: string;
+  subtitle?: string;
   description: string;
   descriptionHtml: string;
   vendor: string;

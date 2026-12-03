@@ -1,34 +1,31 @@
-<section class="stage">
-  <app-collage-stage [layers]="back" />
-
-  <h1 class="wordmark" aria-label="XXXtreme Sports">
-    <span>XXX</span><span>TREME</span><span>SPORTS</span>
-  </h1>
-
-  @if (products.hasValue()) {
-    @if (view() === 'cloud' && !loop.reducedMotion()) {
-      <app-product-cloud class="cloud" [products]="products.value()" [turbulence]="turbulence()" />
-    } @else {
-      <app-product-grid class="grid" [products]="products.value()" />
+<section class="landing" aria-label="XXXtreme Sports">
+  <div class="film" aria-hidden="true">
+    <video #first class="background" [class.visible]="front() === 0" src="landing/videos/video_01.mp4" poster="landing/poster.jpg" muted loop playsinline preload="auto"></video>
+    <video #second class="background" [class.visible]="front() === 1" muted loop playsinline preload="none"></video>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <nav class="stage" aria-label="Main navigation" (mouseleave)="active.set(-1)" (pointermove)="clearOutside($event)" (keydown.escape)="active.set(-1)">
+    @for (c of columns; track c.name; let i = $index) {
+      <div class="column" [class.open]="active() === i" [class.logo-column]="c.name === 'logo'"
+        [style.--hx]="c.hx" [style.--hy]="c.hy" [style.--hw]="c.hw" [style.--hh]="c.hh"
+        [style.--sx]="c.sx" [style.--sy]="c.sy" [style.--sw]="c.sw" [style.--sh]="c.sh"
+        [style.--px]="c.px" [style.--py]="c.py" [style.--pw]="c.pw" [style.--ph]="c.ph">
+        <div class="photo"><img [src]="'landing/photo_' + c.name + '.jpg'" alt=""></div>
+        <a class="heading" [routerLink]="c.path" (pointerdown)="notePointer($event)" (mouseenter)="active.set(i)" (focus)="active.set(i)" (click)="headingClick($event, i)">
+          <span class="visually-hidden">{{ c.label }}</span>
+          <img class="shadow" [src]="'landing/' + c.name + '_head_shadow.png'" alt="">
+          <img class="art" [src]="'landing/' + c.name + '_head_white.png'" alt="">
+        </a>
+        <div class="submenu" [id]="'menu-' + c.name" [attr.inert]="active() !== i ? '' : null" (focusin)="active.set(i)">
+          <img class="sub-art" [src]="'landing/' + c.name + '_subs_white.png'" alt="">
+          <div class="links">
+            @for (link of c.links; track link.label) {
+              <a [routerLink]="link.path" [fragment]="link.fragment"><span class="visually-hidden">{{ link.label }}</span></a>
+            }
+          </div>
+        </div>
+      </div>
     }
-  } @else if (products.error()) {
-    <p class="status">The swarm couldn't load: {{ products.error() }}</p>
-  } @else {
-    <p class="status blink">summoning the swarm…</p>
-  }
-
-  <app-collage-stage class="front" [layers]="front" />
+  </nav>
+  <button class="playback" type="button" (click)="togglePlayback()" [attr.aria-label]="paused() ? 'Play background videos' : 'Pause background videos'">{{ paused() ? '▶' : 'Ⅱ' }}</button>
 </section>
-
-<div class="controls">
-  <button type="button" (click)="toggleView()">{{ view() === 'cloud' ? '▦ grid' : '☁ cloud' }}</button>
-  @if (view() === 'cloud') {
-    <label>
-      storm
-      <input type="range" min="0" max="3" step="0.1" [value]="turbulence()" (input)="turbulence.set(+$any($event.target).value)" />
-    </label>
-  }
-  @if (catalog.isMock) {
-    <span class="mock">mock catalogue</span>
-  }
-</div>
