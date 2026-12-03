@@ -134,6 +134,17 @@ export class Home implements AfterViewInit, OnDestroy {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
   }
   ngAfterViewInit(): void {
+    // Phones: start scrolled to the end of the top runway (see home.scss) so iOS Safari
+    // composites the video behind its status bar instead of a flat colour.
+    if (matchMedia('(max-aspect-ratio: 1/1)').matches) {
+      const bleed = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-bleed')) || 0;
+      const runway = () => {
+        if (window.scrollY < bleed) window.scrollTo({ top: bleed, left: 0, behavior: 'instant' });
+      };
+      // Again after the router's own scroll-to-top on navigation.
+      requestAnimationFrame(runway);
+      setTimeout(runway, 120);
+    }
     if (this.reduced) { this.paused.set(true); return; }
     void this.first.nativeElement.play().catch(() => this.paused.set(true));
     this.schedule();

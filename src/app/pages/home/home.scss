@@ -157,9 +157,13 @@
 /* ─── Phones / portrait: full-bleed video and a big, tappable menu ─────────── */
 @media (max-aspect-ratio: 1/1) {
   /* Fill the whole screen, behind the status bar and the browser toolbar.
-     iPhone Safari keeps position:fixed boxes out of those strips (and paints them a flat
-     colour), so the video stays in normal page flow at the large-viewport height. */
-  .landing { position: relative; height: 100lvh; }
+     iOS 26 Safari paints those strips a flat colour unless the page has scrolled and real
+     content sits under them, so: the video bleeds past the top and bottom of the screen,
+     and the page starts scrolled down by --top-bleed (see Home.ngAfterViewInit). */
+  .landing { position: relative; height: 100dvh; margin-top: var(--top-bleed); overflow: visible; }
+  .film { top: calc(-1 * var(--top-bleed)); bottom: calc(-1 * var(--bottom-bleed)); }
+  .landing::after { top: calc(-1 * var(--top-bleed)); bottom: calc(-1 * var(--bottom-bleed)); }
+  .grain { inset: calc(-120px - var(--top-bleed)) -120px calc(-120px - var(--bottom-bleed)); }
 
   .stage {
     --card-top: max(9svh, calc(env(safe-area-inset-top) + 14px));

@@ -201,6 +201,12 @@ a.xs-card:hover, a.xs-card:focus-visible { background: rgb(160 160 160 / 0.95); 
 html.landing-page,
 html.landing-page body { background: #000; overscroll-behavior: none; }
 
+/* Phones: a small scroll runway so iOS Safari draws the landing video behind its bars. */
+@media (max-aspect-ratio: 1/1) {
+  html.landing-page { --top-bleed: 62px; --bottom-bleed: 136px; overflow-y: scroll; }
+  html.landing-page body { min-height: calc(100dvh + var(--top-bleed)); }
+}
+
 /* Phones: bigger type and tap targets, and a compact page title (no meta line). */
 @media (max-width: 760px) {
   .xs-page { padding-top: calc(var(--top-bar-h) + 18px); gap: 18px; width: calc(100% - 24px); }
