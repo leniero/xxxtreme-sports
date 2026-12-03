@@ -17,9 +17,9 @@
   color-scheme: light;
 }
 
-/* Phones: the inner-page nav wraps onto two rows. */
-@media (max-width: 700px) {
-  :root { --top-bar-h: 54px; }
+/* Phones: one-row bar (logo · Bag · Menu). */
+@media (max-width: 760px) {
+  :root { --top-bar-h: 64px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -68,10 +68,7 @@ body {
   color: #000;
 }
 
-/* Phones: the logo lives in the bar, so pages start just below it. */
-@media (max-width: 700px) {
-  .xs-page { padding-top: calc(var(--top-bar-h) + 28px); }
-}
+
 
 .xs-box { background: var(--panel-bg); }
 
@@ -194,4 +191,22 @@ a.xs-card:hover, a.xs-card:focus-visible { background: rgb(160 160 160 / 0.95); 
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Landing page: black edge to edge, so phone browser chrome areas don't show paper colour. */
+html.landing-page,
+html.landing-page body { background: #000; }
+
+/* Phones: bigger type and tap targets, and a compact page title (no meta line). */
+@media (max-width: 760px) {
+  .xs-page { padding-top: calc(var(--top-bar-h) + 18px); gap: 18px; width: calc(100% - 24px); }
+  .xs-title { padding: 12px 16px 14px; }
+  .xs-title h1 { font-size: 38px; line-height: 1.05; }
+  .xs-title .xs-meta { display: none; }
+  .xs-text { font-size: 17px; line-height: 1.55; padding: 16px 18px; }
+  .xs-label { font-size: 24px; padding: 10px 16px; }
+  .xs-btn { min-height: 52px; font-size: 18px; padding: 10px 20px; }
+  .xs-card { padding: 18px; }
+  .xs-card h3 { font-size: 20px; }
+  .xs-card p { font-size: 16px; }
 }

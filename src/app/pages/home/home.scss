@@ -2,6 +2,9 @@
 
 .landing { position: relative; height: 100svh; overflow: hidden; background: #000; }
 
+/* Desktop-only/phone-only bits of the menu */
+.go-link, .menu-close { display: none; }
+
 /* Video always covers the full viewport and keeps its proportions (cropped, never stretched). */
 .film { position: absolute; inset: 0; overflow: hidden; }
 .background {
@@ -130,17 +133,6 @@
 
 .playback { position: absolute; z-index: 3; right: 14px; bottom: 12px; border: 1px solid #ffffff60; background: #0005; color: white; cursor: pointer; padding: 5px 9px; }
 
-@media (max-aspect-ratio: 1/1) {
-  .stage { left: 0; top: 15%; width: 100%; height: 75%; aspect-ratio: auto; translate: none; }
-  .column { top: calc(var(--mobile-row) * 18%); height: 20%; }
-  @for $i from 1 through 5 { .column:nth-child(#{$i}) { --mobile-row: #{$i - 1}; } }
-  .heading { left: 8%; top: 20%; width: calc(var(--hw) * 0.75px); height: calc(var(--hh) * 0.75px); }
-  .column:nth-child(3) .heading { width: 68px; height: 73.7px; top: 0; }
-  .photo { left: 45%; top: 0; width: 50%; height: 250px; }
-  .submenu { left: 48%; top: 48px; width: calc(var(--sw) * 0.65px); height: calc(var(--sh) * 0.65px); }
-  .column:nth-child(3) .submenu { top: 80px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .photo, .submenu { transition: none; }
   .grain { animation: none; }
@@ -161,3 +153,84 @@
   white-space: nowrap;
 }
 
+
+/* ─── Phones / portrait: full-bleed video and a big, tappable menu ─────────── */
+@media (max-aspect-ratio: 1/1) {
+  /* Fill the whole screen, including behind the browser toolbars. */
+  .landing { position: fixed; inset: 0; height: 100lvh; }
+
+  .stage { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none; }
+  /* Text headings share one cap height, sized so COLLECTIONS (the widest) fits the screen. */
+  .column { --h: min(40px, 6.4vw, 5.4svh); --top: 17%; }
+  .column:nth-child(2) { --top: 28%; }
+  .column:nth-child(3) { --h: clamp(84px, 14svh, 124px); --top: 40%; }
+  .column:nth-child(4) { --top: 64%; }
+  .column:nth-child(5) { --top: 77%; }
+
+  .heading {
+    left: 9vw;
+    top: var(--top);
+    height: var(--h);
+    width: calc(var(--h) * var(--hw) / var(--hh));
+    transition: top 220ms ease, opacity 160ms ease;
+  }
+
+  /* Open: a large photo card with the heading at the top and real-text links below. */
+  .photo { left: 5vw; top: 9svh; width: 90vw; height: 76svh; }
+  .open .heading { top: calc(9svh + 26px); }
+  .stage:has(.open) .column:not(.open) .heading { opacity: 0; pointer-events: none; }
+
+  .submenu {
+    left: 9vw;
+    top: calc(9svh + 26px + var(--h) + 18px);
+    width: 82vw;
+    height: auto;
+  }
+  .sub-art { display: none; }
+  .links { position: static; gap: 0; }
+  .links a {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 6px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.35);
+    color: #fff;
+    font: 700 21px/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.75);
+  }
+  .links a:hover { background: #ffffff20; }
+  .go-link { display: flex !important; justify-content: space-between; border-bottom: 0 !important; }
+
+  .menu-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 4;
+    right: calc(5vw + 10px);
+    top: calc(9svh + 10px);
+    width: 48px;
+    height: 48px;
+    border: 2px solid #fff;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    font: 400 28px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .playback { bottom: max(12px, env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+
+  /* On phones the link names are shown as real text (the artwork is too small to read). */
+  .links .visually-hidden {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip-path: none !important;
+    white-space: normal !important;
+  }
+}

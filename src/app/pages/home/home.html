@@ -13,7 +13,7 @@
         [style.--sx]="c.sx" [style.--sy]="c.sy" [style.--sw]="c.sw" [style.--sh]="c.sh"
         [style.--px]="c.px" [style.--py]="c.py" [style.--pw]="c.pw" [style.--ph]="c.ph">
         <div class="photo"><img [src]="'landing/photo_' + c.name + '.jpg'" alt=""></div>
-        <a class="heading" [routerLink]="c.path" (pointerdown)="notePointer($event)" (mouseenter)="active.set(i)" (focus)="active.set(i)" (click)="headingClick($event, i)">
+        <a class="heading" [attr.href]="c.path" (pointerdown)="notePointer($event)" (pointerenter)="hoverHeading($event, i)" (focus)="focusHeading(i)" (click)="headingClick($event, i, c.path)">
           <span class="visually-hidden">{{ c.label }}</span>
           <img class="shadow" [src]="'landing/' + c.name + '_head_shadow.png'" alt="">
           <img class="art" [src]="'landing/' + c.name + '_head_white.png'" alt="">
@@ -24,10 +24,14 @@
             @for (link of c.links; track link.label) {
               <a [routerLink]="link.path" [fragment]="link.fragment"><span class="visually-hidden">{{ link.label }}</span></a>
             }
+            <a class="go-link" [routerLink]="c.path">Go to {{ c.label }} <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
     }
   </nav>
+  @if (active() >= 0) {
+    <button class="menu-close" type="button" aria-label="Close menu" (click)="active.set(-1)">×</button>
+  }
   <button class="playback" type="button" (click)="togglePlayback()" [attr.aria-label]="paused() ? 'Play background videos' : 'Pause background videos'">{{ paused() ? '▶' : 'Ⅱ' }}</button>
 </section>

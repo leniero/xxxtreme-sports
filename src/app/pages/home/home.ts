@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { PrintScreen } from '../../motion/print-screen/print-screen';
 
 /** Heading/submenu artwork positions from the Processing layout: [hx, hy, hw, hh, sx, sy, sw, sh]. */
@@ -92,19 +92,34 @@ export class Home implements AfterViewInit, OnDestroy {
       links: LINKS[i],
     };
   });
+  private readonly router = inject(Router);
   private lastPointer = 'mouse';
+  private lastDown = 0;
   protected notePointer(event: PointerEvent): void {
     this.lastPointer = event.pointerType;
+    this.lastDown = performance.now();
+  }
+  /** Real mouse hover opens the menu; touch "hovers" are ignored (the tap decides). */
+  protected hoverHeading(event: PointerEvent, i: number): void {
+    if (event.pointerType === 'mouse') this.active.set(i);
+  }
+  /** Keyboard focus opens the menu; focus that comes from a tap is ignored. */
+  protected focusHeading(i: number): void {
+    if (this.lastPointer === 'touch' && performance.now() - this.lastDown < 800) return;
+    this.active.set(i);
   }
   /**
    * Mouse and keyboard: the heading is a normal link straight to its page.
    * Touch has no hover, so the first tap opens the menu and a second tap follows the link.
    */
-  protected headingClick(event: MouseEvent, i: number): void {
+  protected headingClick(event: MouseEvent, i: number, path: string): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return; // new tab etc.
+    event.preventDefault();
     if (this.lastPointer === 'touch' && this.active() !== i) {
-      event.preventDefault();
       this.active.set(i);
+      return;
     }
+    void this.router.navigateByUrl(path);
   }
   protected clearOutside(event: PointerEvent): void {
     if (event.target === event.currentTarget) this.active.set(-1);
@@ -113,6 +128,11 @@ export class Home implements AfterViewInit, OnDestroy {
   private clip = 0;
   private destroyed = false;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  constructor() {
+    // Landing page is black edge to edge (status bar and toolbar areas on phones too).
+    document.documentElement.classList.add('landing-page');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
+  }
   ngAfterViewInit(): void {
     if (this.reduced) { this.paused.set(true); return; }
     void this.first.nativeElement.play().catch(() => this.paused.set(true));
@@ -139,5 +159,8 @@ export class Home implements AfterViewInit, OnDestroy {
     if (this.paused()) current.pause();
     else { void current.play().catch(() => this.paused.set(true)); this.schedule(); }
   }
-  ngOnDestroy(): void { this.destroyed = true; clearTimeout(this.timer); this.first.nativeElement.pause(); this.second.nativeElement.pause(); }
+  ngOnDestroy(): void {
+    document.documentElement.classList.remove('landing-page');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#e9e6df');
+    this.destroyed = true; clearTimeout(this.timer); this.first.nativeElement.pause(); this.second.nativeElement.pause(); }
 }
